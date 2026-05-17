@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ai Là Triệu Phú - Phiên Bản Đặc Biệt</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #020215;
+            --neon-blue: #00f2ff;
+            --neon-purple: #b000ff;
+            --neon-gold: #ffd700;
+            --neon-green: #00ff44;
+            --neon-red: #ff0044;
+            --glass-bg: rgba(5, 5, 20, 0.8);
+            --neon-pink: #ff3366;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        
+        body, html { 
+            width: 100%; min-height: 100%; 
+            background-color: var(--bg-dark);
+            color: white; 
+            font-family: 'Rajdhani', sans-serif; 
+            overflow-x: hidden; 
+            overflow-y: auto; 
+        }
+
+        /* HÌNH NỀN GỐC HIỂN THỊ 100% - KHÔNG CHE PHỦ */
+        .studio-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: url('ghế nóng.jpg') no-repeat center center; 
+            background-size: cover;
+            z-index: 1;
+        }
+
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; min-height: 100%;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10; padding: 20px 0;
+        }
+        .screen.active { display: flex; animation: fadeIn 0.5s ease-out; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: scale(0.95); } 
+            to { opacity: 1; transform: scale(1); } 
+        }
+
+        .btn-main {
+            background: rgba(0, 0, 30, 0.85); border: 2.5px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 18px 45px; font-family: 'Orbitron';
+            font-size: 1.4rem; cursor: pointer; border-radius: 50px;
+            box-shadow: 0 0 20px rgba(0,242,255,0.3), inset 0 0 10px rgba(0,242,255,0.2); 
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase; font-weight: 700; letter-spacing: 1px;
+            margin: 10px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .btn-main:hover { 
+            background: var(--neon-blue); color: black; 
+            box-shadow: 0 0 40px var(--neon-blue), inset 0 0 5px white; 
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .panel {
+            background: var(--glass-bg); border: 2px solid var(--neon-blue);
+            padding: 40px; border-radius: 25px; width: 90%; max-width: 550px;
+            text-align: center; box-shadow: 0 0 35px rgba(0,242,255,0.4);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            margin: auto; 
+        }
+
+        .title-gold { 
+            font-family: 'Orbitron'; color: var(--neon-gold); 
+            font-size: 2.3rem; text-shadow: 0 0 15px var(--neon-gold); 
+            margin-bottom: 25px; font-weight: 900;
+        }
+
+        input { 
+            width: 100%; padding: 14px; margin: 12px 0; background: rgba(255,255,255,0.1); 
+            border: 1.5px solid var(--neon-blue); color: white; border-radius: 8px; outline: none;
+            font-size: 1.2rem; font-family: 'Rajdhani'; transition: 0.3s; text-align: center;
+        }
+        input:focus { border-color: var(--neon-purple); box-shadow: 0 0 15px var(--neon-purple); }
+
+        #game-layout { 
+            display: block; 
+            width: 100%; height: 100vh; z-index: 15; 
+            position: relative;
+        }
+
+        /* Đẩy câu hỏi xuống gầm màn hình và lệch sang trái để lộ ảnh ghế nóng & tránh bảng điểm */
+        .play-area { 
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            display: flex; flex-direction: column; justify-content: flex-end; 
+            align-items: center; padding-bottom: 40px; gap: 15px;
+            z-index: 10;
+            padding-right: 350px; /* Offset để tránh đè vào sidebar 320px bên phải */
+        }
+        
+        #timer { 
+            font-family: 'Orbitron'; font-size: 4rem; color: var(--neon-blue); 
+            text-shadow: 0 0 20px var(--neon-blue); font-weight: 900; 
+            background: rgba(2, 2, 21, 0.7); padding: 0 30px; border-radius: 50%;
+            border: 2px solid var(--neon-blue); backdrop-filter: blur(5px);
+            margin-bottom: 5px;
+            transition: opacity 0.5s;
+        }
+
+        .q-box { 
+            width: 90%; max-width: 900px; padding: 25px 30px; 
+            border: 3px solid var(--neon-blue); border-radius: 40px;
+            text-align: center; font-size: 1.6rem; background: rgba(2, 2, 21, 0.85);
+            position: relative; box-shadow: 0 0 30px rgba(0,242,255,0.4); font-weight: 700;
+            line-height: 1.4; backdrop-filter: blur(10px);
+            transition: opacity 0.5s;
+        }
+
+        .ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 90%; max-width: 900px; }
+        
+        .ans-item { 
+            padding: 15px 25px; border: 2.2px solid var(--neon-blue); border-radius: 40px;
+            cursor: pointer; background: rgba(2, 2, 21, 0.85); transition: 0.2s; font-size: 1.4rem;
+            display: flex; align-items: center; font-weight: 600; backdrop-filter: blur(10px);
+            opacity: 1; transition: opacity 0.5s, background 0.2s;
+        }
+        
+        .ans-item span.letter { color: var(--neon-gold); font-weight: bold; margin-right: 15px; font-size: 1.5rem;}
+        
+        .ans-item:hover:not(.locked) { background: var(--neon-blue); color: black; box-shadow: 0 0 25px var(--neon-blue); }
+        .ans-item:hover:not(.locked) span.letter { color: black; }
+        
+        .ans-item.selected { background: var(--neon-gold); color: black; border-color: white; animation: blink 0.3s alternate 5; }
+        .ans-item.selected span.letter { color: black; }
+        
+        .ans-item.wrong { background: var(--neon-red) !important; color: white !important; border-color: white; box-shadow: 0 0 35px var(--neon-red); }
+        .ans-item.wrong span.letter { color: white !important; }
+
+        .ans-item.correct { 
+            background: var(--neon-green) !important; color: black !important; 
+            box-shadow: 0 0 35px var(--neon-green) !important; border-color: white !important; 
+        }
+        .ans-item.correct span.letter { color: black !important; }
+
+        @keyframes blink { 0% { background: var(--neon-gold); } 100% { background: white; } }
+
+        .correct-blink {
+            animation: gradientBlinkAnim 0.3s alternate 8 !important;
+            background: var(--neon-green) !important;
+            color: black !important;
+            box-shadow: 0 0 35px var(--neon-green) !important;
+            border-color: white !important;
+            transform: scale(1.05);
+        }
+        .correct-blink span.letter, .correct-blink span.symbol { color: black !important; }
+
+        @keyframes gradientBlinkAnim {
+            0% { background: var(--neon-green); box-shadow: 0 0 35px var(--neon-green); color: black; border-color: white; }
+            100% { background: var(--neon-gold); box-shadow: 0 0 35px var(--neon-gold); color: black; border-color: white; }
+        }
+
+        /* Bảng điểm nổi bên góc phải */
+        .sidebar { 
+            position: absolute;
+            top: 25px; right: 25px;
+            width: 320px;
+            background: rgba(20, 27, 49, 0.85); padding: 20px; display: flex; 
+            flex-direction: column; border: 2px solid #fc4366;
+            border-radius: 15px; box-shadow: 0 0 35px rgba(252, 67, 102, 0.3);
+            backdrop-filter: blur(15px); z-index: 20; height: calc(100vh - 50px);
+        }
+
+        .sidebar-title {
+            text-align: center; font-family: 'Orbitron'; color: #ffcf40;
+            font-size: 1.5rem; font-weight: 900; padding-bottom: 15px; margin-bottom: 15px;
+            text-shadow: 0 0 12px rgba(255, 207, 64, 0.5); display: flex;
+            align-items: center; justify-content: center; gap: 12px;
+            border-bottom: 2px solid #fc4366;
+        }
+
+        .prize-container {
+            display: flex; flex-direction: column-reverse; justify-content: space-between; height: 100%;
+        }
+
+        .p-item { 
+            padding: 5px 15px; color: #aab0c6; display: flex; justify-content: space-between; 
+            font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: 600; 
+            border-radius: 8px; transition: 0.3s; align-items: center; margin-bottom: 2px;
+        }
+
+        .p-item.milestone { 
+            color: #ffcf40; font-weight: bold; background: rgba(255, 207, 64, 0.1); border: 1px solid rgba(255, 207, 64, 0.3); 
+        }
+        
+        .p-item.active { 
+            background: linear-gradient(90deg, #ffcf40, #ffb700); color: #121629; font-weight: bold; 
+            transform: scale(1.05); box-shadow: 0 0 15px rgba(255, 207, 64, 0.5); border: none;
+        }
+        
+        .p-item.active span.symbol { color: #121629; }
+        .p-item span.step-group { display: flex; align-items: center; width: 50px; justify-content: space-between; }
+        .p-item span.symbol { font-size: 0.6em; }
+        .p-item.milestone span.symbol { font-size: 0.8em; }
+
+        .lifes { position: absolute; top: 25px; left: 25px; display: flex; gap: 15px; z-index: 50; }
+        .life-btn { 
+            width: 70px; height: 45px; border: 2.5px solid var(--neon-gold); 
+            background: rgba(0, 0, 30, 0.85); color: white; border-radius: 25px; 
+            cursor: pointer; font-size: 1.2rem; font-weight: bold; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255,215,0,0.3); backdrop-filter: blur(5px);
+        }
+        .life-btn:hover:not(.used) { background: var(--neon-gold); color: black; box-shadow: 0 0 25px var(--neon-gold); }
+        .life-btn.used { opacity: 0.25; border-color: #444; text-decoration: line-through; cursor: not-allowed; }
+
+        @media (max-width: 1000px) {
+            .sidebar { display: none !important; }
+            .ans-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+            .q-box { font-size: 1.3rem !important; padding: 15px !important;}
+            .ans-item { font-size: 1.2rem !important; padding: 12px 20px !important; }
+            .play-area { padding-bottom: 20px !important; padding-right: 0 !important; }
+        }
+
+        .modal { 
+            position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px);
+            display:none; justify-content:center; align-items:center; z-index: 1000; overflow-y: auto; padding: 20px;
+        }
+
+        .chart-container { 
+            display: flex; align-items: flex-end; justify-content: space-around; 
+            height: 230px; margin-top: 25px; border-bottom: 2.5px solid white;
+        }
+        .bar-wrapper { 
+            display: flex; flex-direction: column; align-items: center; 
+            width: 60px; height: 100%; justify-content: flex-end; 
+        }
+        .bar { 
+            width: 100%; background: linear-gradient(to top, var(--neon-purple), var(--neon-blue)); 
+            transition: height 1s ease-out; border-radius: 6px 6px 0 0; box-shadow: 0 0 20px var(--neon-blue);
+        }
+        .bar-label { margin-top: 12px; font-weight: bold; font-size: 1.3rem; text-align: center; }
+
+        sup { color: var(--neon-gold); font-size: 0.85em; }
+        sub { color: var(--neon-blue); font-size: 0.85em; }
+
+        /* Màn hình Video bao phủ hoàn toàn */
+        #video-screen { 
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            background: black; z-index: 9999; display: none; padding: 0; margin: 0; overflow: hidden; 
+        }
+        #video-screen.active {
+            display: flex !important; /* Đảm bảo video hiển thị ưu tiên cao nhất */
+        }
+        #video-screen video { width: 100%; height: 100%; object-fit: cover; }
+        .skip-btn { position: absolute; bottom: 35px; right: 35px; z-index: 210; padding: 12px 25px; font-size: 1.1rem; border-color: white; color: white; background: rgba(0,0,0,0.5); }
+
+    </style>
+</head>
+<body>
+
+    <!-- KHO LƯU TRỮ ÂM THANH -->
+    <audio id="audio-correct" src="đúng.mp3"></audio>
+    <audio id="audio-wrong" src="sai.mp3"></audio>
+    <audio id="audio-audience" src="nhạc nền.mp3" loop></audio>
+
+    <div class="studio-bg"></div>
+
+    <!-- MÀN HÌNH 1: KHỞI ĐỘNG -->
+    <div id="start-gate" class="screen active" style="justify-content: flex-end; padding-bottom: 12vh;">
+        <button class="btn-main" style="transform: scale(1.1);" onclick="toSetup()">NHẤN ĐỂ BẮT ĐẦU</button>
+    </div>
+
+    <!-- MÀN HÌNH 2: SETUP -->
+    <div id="setup-screen" class="screen">
+        <div class="panel">
+            <div class="title-gold">AI LÀ TRIỆU PHÚ</div>
+            <input type="text" id="topic" value="Hóa Học Lớp 11" placeholder="Nhập chủ đề bộ câu hỏi...">
+            <input type="text" id="class-info" value="Hydrocarbon & Dẫn Xuất" placeholder="Nhập thông phụ...">
+            <div style="margin-top: 30px;">
+                <button class="btn-main" onclick="toIntro()">TIẾP TỤC</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 3: GIỚI THIỆU -->
+    <div id="intro-screen" class="screen">
+        <div class="panel" style="background: rgba(2, 2, 21, 0.85);">
+            <h2 id="display-topic" class="title-gold" style="font-size: 2.8rem; margin-bottom: 10px; text-align: center;">CHỦ ĐỀ</h2>
+            <p id="display-class" style="font-size: 1.8rem; margin-bottom: 30px; color: var(--neon-blue); font-weight: bold; letter-spacing: 1px; text-align: center;">Lớp</p>
+            <button class="btn-main" onclick="playIntroVideo()">SẴN SÀNG CHƠI</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 4: VIDEO INTRO (Tự động preload dữ liệu) -->
+    <div id="video-screen" class="screen">
+        <video id="intro-vid" playsinline preload="auto">
+            <source src="intro.mp4" type="video/mp4">
+        </video>
+        <button class="btn-main skip-btn" onclick="skipVideo()">BỎ QUA VIDEO >></button>
+    </div>
+
+    <!-- MÀN HÌNH 5: GAME CHÍNH -->
+    <div id="game-screen" class="screen">
+        <div id="game-layout">
+            <div class="lifes">
+                <button id="l-50" class="life-btn" onclick="use50()" title="Loại bỏ 2 phương án sai">50:50</button>
+                <button id="l-aud" class="life-btn" onclick="useAud()" title="Hỏi ý kiến khán giả">👥</button>
+            </div>
+            
+            <div class="sidebar">
+                <div class="sidebar-title">💰 THANG ĐIỂM</div>
+                <div class="prize-container" id="p-sidebar"></div>
+            </div>
+
+            <div class="play-area">
+                <div id="timer" style="opacity: 0;">15</div>
+                
+                <div class="q-box" id="q-txt">Đang chuẩn bị trường quay...</div>
+                
+                <div class="ans-grid">
+                    <div class="ans-item" id="btn-A" onclick="handleSelect('A')" style="opacity: 0;"><span class="letter">A:</span> <span class="text"></span></div>
+                    <div class="ans-item" id="btn-B" onclick="handleSelect('B')" style="opacity: 0;"><span class="letter">B:</span> <span class="text"></span></div>
+                    <div class="ans-item" id="btn-C" onclick="handleSelect('C')" style="opacity: 0;"><span class="letter">C:</span> <span class="text"></span></div>
+                    <div class="ans-item" id="btn-D" onclick="handleSelect('D')" style="opacity: 0;"><span class="letter">D:</span> <span class="text"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GIẢI THÍCH -->
+    <div id="exp-modal" class="modal">
+        <div class="panel" style="max-width: 680px;">
+            <h2 id="exp-title" class="title-gold" style="font-size: 2.5rem;">KẾT QUẢ</h2>
+            <div id="exp-text" style="font-size: 1.5rem; margin: 25px 0; line-height: 1.6; text-align: left; background: rgba(0,0,0,0.5); padding: 25px; border-radius: 15px; border-left: 6px solid var(--neon-gold);"></div>
+            <button class="btn-main" id="btn-next" onclick="nextAction()">TIẾP TỤC</button>
+        </div>
+    </div>
+
+    <!-- MODAL Ý KIẾN KHÁN GIẢ -->
+    <div id="audience-modal" class="modal">
+        <div class="panel">
+            <h2 class="title-gold">KHÁN GIẢ BÌNH CHỌN</h2>
+            <div class="chart-container" id="audience-chart"></div>
+            <div style="margin-top: 35px;">
+                <button class="btn-main" onclick="closeAudience()">XÁC NHẬN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KẾT THÚC -->
+    <div id="end-modal" class="modal">
+        <div class="panel">
+            <h1 id="end-status" class="title-gold" style="font-size: 3.5rem;">KẾT THÚC</h1>
+            <p id="end-msg" style="font-size: 1.7rem; margin-bottom: 40px;"></p>
+            <button class="btn-main" onclick="location.reload()">CHƠI LẠI TỪ ĐẦU</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Alkene là những hydrocacbon không no, mạch hở, có công thức chung là", a: {A: "C<sub>n</sub>H<sub>2n+2</sub> (n ≥ 1)", B: "C<sub>n</sub>H<sub>2n</sub> (n ≥ 2)", C: "C<sub>n</sub>H<sub>2n-2</sub> (n ≥ 2)", D: "C<sub>n</sub>H<sub>2n-6</sub> (n ≥ 6)"}, c: "B", exp: "Alkene là hydrocarbon không no mạch hở chứa 1 liên kết đôi C=C, công thức chung C<sub>n</sub>H<sub>2n</sub> (n ≥ 2)." },
+            { q: "Chất nào sau đây khi bị oxi hóa bởi CuO tạo ra aldehyde?", a: {A: "CH<sub>3</sub>-CH(OH)-CH<sub>3</sub>", B: "(CH<sub>3</sub>)<sub>2</sub>CH-CH<sub>2</sub>-OH", C: "(CH<sub>3</sub>)<sub>3</sub>C-OH", D: "CH<sub>3</sub>-CH(OH)-CH<sub>3</sub>"}, c: "B", exp: "Để tạo aldehyde, alcohol phải là bậc 1. Chất B là 2-methylpropan-1-ol là alcohol bậc 1." },
+            { q: "CH<sub>3</sub>-CH(CH<sub>3</sub>)-CH<sub>2</sub>-OH có tên gọi thay thế là", a: {A: "2-methylbutan-1-ol", B: "2-methylpropan-3-ol", C: "methylpropanol", D: "2-methylpropan-1-ol"}, c: "D", exp: "Mạch chính 3C, nhóm OH ở C1, nhánh methyl ở C2: 2-methylpropan-1-ol." },
+            { q: "Phần trăm khối lượng carbon trong phân tử butanol là:", a: {A: "64,865%", B: "13,043%", C: "34,783%", D: "37,5%"}, c: "A", exp: "C<sub>4</sub>H<sub>10</sub>O (M=74). %C = (48/74)*100 = 64,865%." },
+            { q: "Công thức cấu tạo của hợp chất carbonyl có tên gọi butan-2-one là:", a: {A: "CH<sub>3</sub>-CO-(CH<sub>2</sub>)<sub>2</sub>-CH<sub>3</sub>", B: "CH<sub>3</sub>-CO-CH<sub>2</sub>-CH<sub>3</sub>", C: "CH<sub>3</sub>-CH<sub>2</sub>-(CH<sub>2</sub>)<sub>2</sub>-CHO", D: "CH<sub>3</sub>-CH<sub>2</sub>-CH<sub>2</sub>-CHO"}, c: "B", exp: "Butan-2-one là ethyl methyl ketone: CH<sub>3</sub>-CO-CH<sub>2</sub>-CH<sub>3</sub>." },
+            { q: "Arene còn gọi là hydrocarbon thơm là", a: {A: "những hydrocarbon trong phân tử có chứa một vòng benzene.", B: "những hydrocarbon trong phân tử có chứa một hay nhiều vòng benzene.", C: "những hợp chất hữu cơ trong phân tử có chứa một hay nhiều vòng benzene.", D: "những hợp chất hữu cơ trong phân tử có chứa nhiều vòng benzene."}, c: "B", exp: "Arene là các hydrocarbon chứa hệ thống vòng benzene bền vững." },
+            { q: "Alcohol no, đơn chức, mạch hở phân tử có 1 nhóm OH liên kết với gốc alkyl có công thức tổng quát là", a: {A: "C<sub>n</sub>H<sub>2n+2</sub>O (n ≥ 1)", B: "C<sub>n</sub>H<sub>2n+1</sub>OH (n ≥ 1)", C: "ROH", D: "C<sub>n</sub>H<sub>2n-1</sub>OH (n ≥ 1)"}, c: "B", exp: "Gốc alkyl no C<sub>n</sub>H<sub>2n+1</sub> gắn với 1 nhóm OH tạo thành alcohol no đơn chức." },
+            { q: "Phần trăm khối lượng carbon trong phân tử propanal là:", a: {A: "50,45%", B: "82,76%", C: "60%", D: "62,069%"}, c: "D", exp: "C<sub>3</sub>H<sub>6</sub>O (M=58). %C = (36/58)*100 = 62,069%." },
+            { q: "Phenol là hợp chất hữu cơ mà:", a: {A: "phân tử có chứa nhóm -OH và vòng benzene.", B: "phân tử có chứa nhóm -OH liên kết trực tiếp với nguyên tử C của vòng benzene.", C: "phân tử có chứa nhóm -NH2 liên kết trực tiếp với nguyên tử C của vòng benzene.", D: "phân tử có chứa nhóm -OH liên kết trực tiếp với nguyên tử C ở ngoài vòng benzene."}, c: "B", exp: "Phenol đặc trưng bởi nhóm -OH gắn trực tiếp vào vòng thơm." },
+            { q: "Trong phân tử phenol, do ảnh hưởng của vòng benzene làm cho liên kết -OH của phenol", a: {A: "bị phân cực mạnh hơn so với alcohol nên có tính acid yếu.", B: "bị phân cực ít hơn so với alcohol nên có tính acid yếu.", C: "bị phân cực mạnh hơn so với alcohol nên có tính base yếu.", D: "bị phân cực ít hơn so với alcohol nên có tính acid mạnh."}, c: "A", exp: "Hiệu ứng hút e của vòng benzene làm H trong -OH linh động hơn so với alcohol." },
+            { q: "Một alcohol no, đơn chức, mạch hở X có %O (theo khối lượng) là 21,622%. CTPT của X là:", a: {A: "C<sub>3</sub>H<sub>8</sub>O", B: "C<sub>3</sub>H<sub>6</sub>O", C: "C<sub>4</sub>H<sub>10</sub>O", D: "C<sub>4</sub>H<sub>8</sub>O"}, c: "C", exp: "16/(14n+18) = 0.21622 => n=4. Vậy là C<sub>4</sub>H<sub>10</sub>O." },
+            { q: "Cho acetylene sục vào dung dịch AgNO<sub>3</sub> trong NH<sub>3</sub> xảy ra hiện tượng nào?", a: {A: "Xuất hiện kết tủa trắng.", B: "Xuất hiện kết tủa vàng nhạt.", C: "Xuất hiện kết tủa đen.", D: "Không có hiện tượng gì xảy ra."}, c: "B", exp: "Acetylene có H linh động ở liên kết ba tạo kết tủa vàng nhạt bạc acetylide." },
+            { q: "Ethanol là chất có tác động đến thần kinh trung ương. Công thức phân tử ethanol là", a: {A: "C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>", B: "C<sub>2</sub>H<sub>4</sub>O", C: "C<sub>2</sub>H<sub>6</sub>", D: "C<sub>2</sub>H<sub>6</sub>O"}, c: "D", exp: "Ethanol: C<sub>2</sub>H<sub>5</sub>OH gộp lại là C<sub>2</sub>H<sub>6</sub>O." },
+            { q: "Cho các chất: ethylene glycol; glycerol; propan-1,2-diol; propan-1,3-diol; methanol. Số chất tác dụng với Cu(OH)<sub>2</sub> tạo dung dịch xanh lam là", a: {A: "1", B: "2", C: "3", D: "4"}, c: "C", exp: "3 chất có các nhóm -OH kề nhau: ethylene glycol, glycerol, propan-1,2-diol." },
+            { q: "Chất được sử dụng để sản xuất nhựa PVC (poli(vinyl chloride)) là", a: {A: "CH<sub>3</sub>-CH<sub>2</sub>-Cl", B: "CH<sub>2</sub>=CH-CH<sub>2</sub>Cl", C: "C<sub>6</sub>H<sub>5</sub>Cl", D: "CH<sub>2</sub>=CH-Cl"}, c: "D", exp: "Vinyl chloride (CH<sub>2</sub>=CHCl) trùng hợp tạo ra PVC." }
+        ];
+
+        const money = ["20,000", "50,000", "100,000", "200,000", "500,000", "1,000,000", "2,000,000", "5,000,000", "10,000,000", "20,000,000", "50,000,000", "100,000,000", "200,000,000", "500,000,000", "1,000,000,000"];
+        
+        let curIdx = 0, timer, timeLeft = 15, busy = false, currentStatus = true; 
+        let isGameStarted = false;
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function toSetup() { showScreen('setup-screen'); }
+
+        function toIntro() {
+            document.getElementById('display-topic').innerText = document.getElementById('topic').value || 'Chủ Đề Chung';
+            document.getElementById('display-class').innerText = document.getElementById('class-info').value || '';
+            showScreen('intro-screen');
+        }
+
+        function playIntroVideo() {
+            showScreen('video-screen');
+            const vid = document.getElementById('intro-vid');
+            
+            // Bắt đầu đếm ngược cứu cánh (Cho phép thời gian chờ tải lên tới 8 giây)
+            let failSafeTimeout = setTimeout(() => {
+                console.log("Cứu cánh: Hết thời gian chờ tải video (8s).");
+                startGame();
+            }, 8000);
+
+            try {
+                vid.currentTime = 0;
+                
+                vid.onplaying = () => {
+                    // Khi video đã chạy ổn định thì hủy bỏ lệnh cắt cứu cánh
+                    clearTimeout(failSafeTimeout);
+                    
+                    // Thêm một lớp bảo vệ khác, nếu video bị treo giữa chừng sau 20s sẽ cưỡng chế vào game
+                    setTimeout(() => { startGame(); }, 20000);
+                };
+
+                // Cắt khoảnh khắc 18.5s để bỏ qua phông xanh
+                vid.ontimeupdate = () => {
+                    if (vid.currentTime >= 18.5) {
+                        startGame();
+                    }
+                };
+
+                vid.onended = () => {
+                    startGame();
+                };
+
+                vid.onerror = () => {
+                    clearTimeout(failSafeTimeout);
+                    startGame();
+                };
+
+                // Gọi Play video (Bắt buộc phải có Catch để chặn lỗi trình duyệt)
+                let playPromise = vid.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        clearTimeout(failSafeTimeout);
+                        console.warn('Trình duyệt chặn autoplay hoặc không tìm thấy file:', error);
+                        startGame();
+                    });
+                }
+            } catch (err) {
+                clearTimeout(failSafeTimeout);
+                startGame();
+            }
+        }
+
+        function skipVideo() {
+            const vid = document.getElementById('intro-vid');
+            vid.pause();
+            startGame();
+        }
+
+        async function playAudio(id) {
+            const audioEl = document.getElementById(id);
+            if(audioEl) {
+                try {
+                    audioEl.currentTime = 0;
+                    await audioEl.play();
+                } catch(e) {
+                    console.warn('Âm thanh bị lỗi (thiếu file hoặc bị chặn):', e);
+                }
+            }
+        }
+
+        function startGame() {
+            if (isGameStarted) return; 
+            isGameStarted = true;
+            
+            const vid = document.getElementById('intro-vid');
+            if (vid) {
+                vid.pause();
+                vid.ontimeupdate = null; 
+            }
+            
+            // Giấu hẳn màn hình video để lộ background phía sau
+            document.getElementById('video-screen').style.display = 'none';
+            
+            showScreen('game-screen');
+            renderSidebar();
+            
+            // HIỆU ỨNG KHOẢNG NGHỈ: Màn hình game hiện ra nhưng câu hỏi chưa lên ngay (như thật trên tivi)
+            document.getElementById('q-txt').innerHTML = "Hãy sẵn sàng...";
+            document.getElementById('timer').style.opacity = '0';
+            document.querySelectorAll('.ans-item').forEach(el => el.style.opacity = '0');
+            
+            setTimeout(() => {
+                loadQ(); // Sau 2 giây chờ đợi mới bắt đầu hiện câu hỏi
+            }, 2000);
+        }
+
+        function renderSidebar() {
+            const box = document.getElementById('p-sidebar');
+            box.innerHTML = '';
+            money.forEach((m, i) => {
+                const div = document.createElement('div');
+                const step = i + 1;
+                const isMilestone = (step === 5 || step === 10 || step === 15);
+                div.className = `p-item ${isMilestone ? 'milestone' : ''}`;
+                div.id = `p-${i}`;
+                const sym = isMilestone ? '♦' : '•';
+                div.innerHTML = `<span class="step-group"><span>${step}</span> <span class="symbol">${sym}</span></span> <span>${m}</span>`;
+                box.appendChild(div);
+            });
+        }
+
+        function loadQ() {
+            if (curIdx >= questions.length) {
+                endGame("CHIẾN THẮNG TỐI CAO!", "Bạn đã vượt qua mọi câu hỏi và trở thành TRIỆU PHÚ!");
+                return;
+            }
+            busy = false; 
+            timeLeft = 15;
+            const data = questions[curIdx];
+            
+            // Hiển thị lại các thành phần sau khoảng thời gian chờ
+            document.getElementById('timer').style.opacity = '1';
+            document.querySelectorAll('.ans-item').forEach(el => el.style.opacity = '1');
+
+            document.getElementById('q-txt').innerHTML = `Câu ${curIdx+1}: ${data.q}`;
+            
+            ['A','B','C','D'].forEach(k => {
+                const el = document.getElementById(`btn-${k}`);
+                el.className = 'ans-item'; 
+                el.style.visibility = 'visible'; 
+                el.querySelector('.text').innerHTML = data.a[k];
+            });
+            
+            document.querySelectorAll('.p-item').forEach(p => p.classList.remove('active', 'correct-blink'));
+            
+            const pItem = document.getElementById(`p-${curIdx}`);
+            if(pItem) pItem.classList.add('active');
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            const timerEl = document.getElementById('timer');
+            timerEl.innerText = timeLeft;
+            timerEl.style.color = "var(--neon-blue)";
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    timerEl.style.color = "var(--neon-red)";
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer); 
+                    currentStatus = false;
+                    busy = true; 
+                    playAudio('audio-wrong');
+                    showExplanation("HẾT GIỜ", "Bạn đã không kịp đưa ra câu trả lời.", false);
+                }
+            }, 1000);
+        }
+
+        function handleSelect(k) {
+            if (busy) return;
+            const el = document.getElementById(`btn-${k}`);
+            if (el.style.visibility === 'hidden' || el.classList.contains('locked')) return;
+            
+            busy = true; 
+            clearInterval(timer);
+            el.classList.add('selected');
+            
+            setTimeout(() => {
+                const data = questions[curIdx];
+                if (k === data.c) {
+                    currentStatus = true;
+                    el.classList.remove('selected');
+                    el.classList.add('correct-blink');
+                    playAudio('audio-correct'); 
+                    
+                    const pItem = document.getElementById(`p-${curIdx}`);
+                    if(pItem) {
+                        pItem.classList.remove('active');
+                        pItem.classList.add('correct-blink'); 
+                    }
+
+                    setTimeout(() => showExplanation("CHÍNH XÁC", data.exp, true), 3000);
+                } else {
+                    currentStatus = false;
+                    el.classList.remove('selected');
+                    el.classList.add('wrong');
+                    
+                    document.getElementById(`btn-${data.c}`).classList.add('correct');
+                    playAudio('audio-wrong'); 
+                    
+                    setTimeout(() => showExplanation("RẤT TIẾC", data.exp, false), 3000);
+                }
+            }, 2500);
+        }
+
+        function showExplanation(title, text, isCorrect) {
+            document.getElementById('exp-title').innerText = title;
+            document.getElementById('exp-title').style.color = isCorrect ? "var(--neon-green)" : "var(--neon-red)";
+            document.getElementById('exp-text').innerHTML = `<strong>Phân tích:</strong> ${text}`;
+            document.getElementById('btn-next').innerText = isCorrect ? "TIẾP TỤC" : "KẾT THÚC";
+            document.getElementById('exp-modal').style.display = 'flex';
+        }
+
+        function nextAction() {
+            document.getElementById('exp-modal').style.display = 'none';
+            if (currentStatus) { 
+                curIdx++; loadQ(); 
+            } else {
+                let safe = (curIdx >= 10) ? money[9] : (curIdx >= 5 ? money[4] : "0");
+                endGame("DỪNG CUỘC CHƠI", `Bạn ra về với mức thưởng: ${safe} VNĐ`);
+            }
+        }
+
+        function endGame(status, msg) {
+            document.getElementById('end-status').innerText = status;
+            document.getElementById('end-msg').innerText = msg;
+            document.getElementById('end-modal').style.display = 'flex';
+        }
+
+        function use50() {
+            if (busy) return;
+            const btn = document.getElementById('l-50');
+            if (btn.classList.contains('used')) return;
+            btn.classList.add('used');
+            
+            const correct = questions[curIdx].c;
+            let hidden = 0;
+            let opts = ['A','B','C','D'].sort(() => Math.random() - 0.5);
+            
+            opts.forEach(k => {
+                if (k !== correct && hidden < 2) {
+                    const el = document.getElementById(`btn-${k}`);
+                    el.style.visibility = 'hidden';
+                    el.classList.add('locked');
+                    hidden++;
+                }
+            });
+        }
+
+        function useAud() {
+            if (busy) return;
+            const btn = document.getElementById('l-aud');
+            if (btn.classList.contains('used')) return;
+            btn.classList.add('used');
+            
+            playAudio('audio-audience');
+            
+            const correct = questions[curIdx].c;
+            const visibleOpts = ['A','B','C','D'].filter(k => !document.getElementById(`btn-${k}`).classList.contains('locked'));
+            
+            let stats = {A:0, B:0, C:0, D:0};
+            let correctPercent = Math.floor(Math.random() * 25 + 55); 
+            let remain = 100 - correctPercent;
+            stats[correct] = correctPercent;
+            
+            const wrongOpts = visibleOpts.filter(k => k !== correct);
+            wrongOpts.forEach((k, index) => {
+                if(index === wrongOpts.length - 1) {
+                    stats[k] = remain;
+                } else {
+                    let maxRandom = Math.max(0, remain - 5);
+                    let rp = Math.floor(Math.random() * maxRandom); 
+                    stats[k] = rp;
+                    remain -= rp;
+                }
+            });
+
+            let chartHTML = '';
+            ['A','B','C','D'].forEach(k => {
+                let p = stats[k];
+                chartHTML += `
+                <div class="bar-wrapper">
+                    <div class="bar" id="bar-${k}" style="height: 0%" data-h="${p}%"></div>
+                    <div class="bar-label">${k}<br>${p}%</div>
+                </div>`;
+            });
+            
+            document.getElementById('audience-chart').innerHTML = chartHTML;
+            document.getElementById('audience-modal').style.display = 'flex';
+
+            setTimeout(() => {
+                ['A','B','C','D'].forEach(k => {
+                    const barEl = document.getElementById(`bar-${k}`);
+                    if(barEl) barEl.style.height = barEl.getAttribute('data-h');
+                });
+            }, 100);
+        }
+
+        function closeAudience() {
+            const audEl = document.getElementById('audio-audience');
+            if(audEl) audEl.pause(); 
+            document.getElementById('audience-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
